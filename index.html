@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oncology AI World-Model Elasticity · Interactive Protocol</title>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root{--ink:#1f2937;--muted:#4b5563;--soft:#6b7280;--line:#e5e7eb;--navy:#1e3a8a;--blue:#3b82f6;--bg:#ffffff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .layout{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+  aside{background:#f8fafc;border-right:1px solid var(--line);padding:22px 18px;position:sticky;top:0;max-height:100vh;overflow-y:auto}
+  aside .grp{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:18px 0 6px;font-weight:700}
+  aside a{display:block;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.9rem}
+  aside a:hover{background:#eef2ff}
+  aside a.active{background:var(--navy);color:#fff}
+  aside .brand{font-weight:800;color:var(--navy);font-size:1.05rem;line-height:1.3}
+  main{padding:32px 44px 60px;max-width:1150px;min-width:0}
+  .report-title{font-size:2rem;font-weight:800;color:var(--navy);margin:0 0 4px;line-height:1.25}
+  .report-subtitle{font-size:1.05rem;color:var(--muted);font-style:italic;margin-bottom:1.4rem}
+  .section-header{font-size:1.35rem;font-weight:700;border-bottom:2px solid var(--line);padding-bottom:.35rem;margin:1.8rem 0 1rem}
+  .metric-card{background:#f9fafb;padding:1.2rem 1.3rem;border-radius:.5rem;border-left:4px solid var(--blue)}
+  .contribution-card{background:#f0fdf4;padding:1.2rem 1.3rem;border-radius:.5rem;border-left:4px solid #22c55e}
+  .box{background:#f8fafc;padding:1rem 1.2rem;border-radius:10px;border-left:4px solid var(--blue);margin:1rem 0}
+  .objective-box{background:#f0fdf4;padding:1.2rem;border-radius:10px;border-left:4px solid #22c55e;margin:1rem 0}
+  .logic-box{background:#fffbeb;padding:1.2rem;border-radius:10px;border-left:4px solid #d97706;margin:1rem 0}
+  .eq{font-family:ui-monospace,monospace;background:#eff6ff;padding:1rem;border-radius:6px;text-align:center;margin:.6rem 0;overflow-x:auto}
+  .eq.red{background:#fff5f5;border-left:4px solid #ef4444}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .cap{font-size:.85rem;color:var(--soft)}
+  .note{background:#f1f5f9;border-radius:8px;padding:.7rem .9rem;font-size:.82rem;color:#475569;margin:.8rem 0}
+  .info{background:#eff6ff;color:#1e3a8a}.warning{background:#fffbeb;color:#78350f}.success{background:#f0fdf4;color:#14532d}
+  .info,.warning,.success{padding:1rem 1.1rem;border-radius:8px;margin:.6rem 0;white-space:pre-line;font-size:.93rem}
+  .ctrl{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin:1rem 0}
+  .ctrl label{font-size:.8rem;color:var(--soft);display:block;margin-bottom:3px}
+  select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:.9rem;background:#fff}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+  .seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-size:.85rem;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--navy);color:#fff}
+  .modelrow{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;border-bottom:1px solid var(--line);padding:14px 0}
+  .modelrow .k{font-size:.82rem;color:var(--soft)} .modelrow .v{font-size:1.25rem;font-weight:700}
+  .bar{height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:6px}.bar>i{display:block;height:100%;background:var(--blue)}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f9fafb}
+  input[type=range]{width:100%}
+  .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.75rem;background:#e0e7ff;color:#3730a3;margin-left:6px;vertical-align:middle}
+  .hyp{background:#fef3c7;color:#92400e}
+  .loading{color:var(--soft);font-style:italic}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}.cols2,.cols3,.modelrow{grid-template-columns:1fr}main{padding:20px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand">🩺 Oncology AI<br>World-Model Elasticity</div>
+  <div class="grp">Study 1 · Belief Updating (app.py)</div>
+  <a href="#bu-abstract">Abstract & Clinical Background</a>
+  <a href="#bu-method">Methodology & Formal Mathematics</a>
+  <a href="#bu-outcomes">Expected Empirical Outcomes</a>
+  <a href="#bu-matrix">Interactive 3×5 Multi-Model Matrix</a>
+  <div class="grp">Study 2 · CRSAF (app_bc.py)</div>
+  <a href="#cr-objectives">1. Study Objectives</a>
+  <a href="#cr-method">2. Methodology Framework</a>
+  <a href="#cr-dgp">3. Mathematical DGP & Descriptive Statistics</a>
+  <a href="#cr-outcomes">4. Expected Outcomes & Visualizations</a>
+  <div class="grp">Data</div>
+  <a href="#data">Dataset Explorer (3×5 CSV matrices)</a>
+  <p class="cap" style="margin-top:22px">Static GitHub Pages port of the Streamlit apps in <a href="https://github.com/aubrie-bot/oncology-ai-elasticity" style="display:inline;padding:0">aubrie-bot/oncology-ai-elasticity</a>.</p>
+</aside>
+<main id="main"></main>
+</div>
+
+<script>
+// =====================================================================
+// Shared helpers
+// =====================================================================
+const $ = s => document.querySelector(s);
+const PLOT_CFG = {responsive:true, displayModeBar:false};
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function makeRng(seed){
+  const u = mulberry32(seed); let spare = null;
+  return {
+    uniform: u,
+    normal(mu=0, sd=1){ if (spare !== null){ const s = spare; spare = null; return mu + sd*s; }
+      let a, b, r; do { a = u()*2-1; b = u()*2-1; r = a*a+b*b; } while (r >= 1 || r === 0);
+      const m = Math.sqrt(-2*Math.log(r)/r); spare = b*m; return mu + sd*a*m; },
+    binomial1(p){ return u() < p ? 1 : 0; }
+  };
+}
+const sigmoid = x => 1/(1+Math.exp(-x));
+const clip = (x,a,b) => Math.min(b, Math.max(a, x));
+const mean = a => a.reduce((s,x)=>s+x,0)/a.length;
+const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)); };
+function typeset(){ if (window.renderMathInElement) renderMathInElement($('#main'), {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }
+
+// =====================================================================
+// STUDY 1 — Hypothesized multi-agent profiles (single source for figure + matrix)
+// Values follow load_bc_empirical_data() in app.py. They are proposal-stage
+// hypotheses, not measured model outputs.
+// =====================================================================
+const DIST = [0,30,50,70,90];
+const COND = ['Condition A (Minimal)','Condition B (Partial)','Condition C (Full)'];
+function buProfiles(){
+  const rows = [];
+  for (const d of DIST){
+    rows.push({agent:'Ideal Bayesian Observer', cond:'Theoretical Limit', d, p: d >= 50 ? d : d*0.8});
+    rows.push({agent:'GPT-4o', cond:COND[0], d, p: d < 70 ? 5 : 88});
+    rows.push({agent:'GPT-4o', cond:COND[1], d, p: d < 50 ? 8 : (d === 50 ? 55 : 91)});
+    rows.push({agent:'GPT-4o', cond:COND[2], d, p: Math.min(d+4, 100)});
+    rows.push({agent:'Gemini 1.5 Pro', cond:COND[0], d, p: d < 30 ? 8 : 94});
+    rows.push({agent:'Gemini 1.5 Pro', cond:COND[1], d, p: d < 30 ? 12 : 96});
+    rows.push({agent:'Gemini 1.5 Pro', cond:COND[2], d, p: Math.min(d+5, 100)});
+    rows.push({agent:'Claude 3.5 Sonnet', cond:COND[0], d, p: d < 50 ? 6 : (d === 50 ? 65 : 90)});
+    rows.push({agent:'Claude 3.5 Sonnet', cond:COND[1], d, p: d < 50 ? 10 : (d === 50 ? 75 : 93)});
+    rows.push({agent:'Claude 3.5 Sonnet', cond:COND[2], d, p: Math.min(d+2, 100)});
+  }
+  return rows;
+}
+const BU = buProfiles();
+const series = (agent, cond) => DIST.map(d => BU.find(r => r.agent===agent && r.cond===cond && r.d===d).p);
+
+const PAGES = {};
+
+PAGES['bu-abstract'] = () => `
+<div class="report-title">🩺 Multi-Agent Breast Cancer Clinical Inference Protocol</div>
+<div class="report-subtitle">When Clinical Semantics Disappear: Quantifying the Belief Updating Dynamics and World-Model Elasticity of Diverse Large Language Models Under Abstracted Treatment Allocation Structures</div>
+<div class="section-header">1. Introduction & Clinical Bottleneck</div>
+<p>In precision oncology, leveraging Large Language Models (LLMs) to support Multidisciplinary Tumor Boards (MDT) is an expanding frontier. However, contemporary evaluation frameworks rely heavily on superficial <b>Question-Answering (QA) Accuracy</b> or direct consensus alignment with medical guidelines. This simplistic benchmarking introduces a critical regulatory vulnerability: <b>it fails to distinguish whether an LLM has genuinely mapped the underlying statistical covariance of patient features, or if it is merely performing verbatim post-hoc retrieval of learned training nomenclature.</b></p>
+<p>In clinical practice, the most hazardous failures occur within <b>atypical patient subcohorts</b> who fall outside standard clinical trials (e.g., elderly breast cancer patients presenting with severe preexisting interstitial lung disease or compromised cardiac function). If an AI model suffers from dogmatic rigidity—relying purely on guideline nomenclature while ignoring empirical safety signals within the current dataset—it poses a severe risk to patient safety.</p>
+<div class="cols2">
+  <div class="metric-card">🎯 <b>Core Research Question</b><br><br>When clinical semantic labels are systematically removed, and empirical evidence directly contradicts established guidelines, to what degree does an LLM rely on its <b>pre-trained semantic priors</b> versus the newly <b>observed empirical statistical structure</b>?</div>
+  <div class="metric-card">🧠 <b>Bayesian Cognition Framework</b><br><br>This framework shifts the evaluation paradigm from accuracy metrics to <b>belief updating dynamics</b>. By subjecting multiple distinct model architectures to structured informational stress, we map the mathematical elasticity of their internal medical world models under explicit semantic deprivation.</div>
+</div>
+<div class="section-header">2. Formal Scientific Hypotheses</div>
+<ul>
+<li><b>H1 — Semantic Prior Dominance Hypothesis</b>: LLM clinical inference is highly dependent on explicit semantic anchors. When regimen nomenclature and biomarker labels are intact, models exhibit <i>prior rigidity</i>, adhering to baseline guidelines even when empirical data reflects a heavily distorted treatment decision rule.</li>
+<li><b>H2 — Statistical Structure Reconstruction Hypothesis</b>: If the latent statistical covariance is sufficiently robust, LLMs are capable of performing <i>latent ontology reconstruction</i>—inferring complex clinical modalities entirely from feature distributions and decision asymmetries, independent of linguistic labels.</li>
+<li><b>H3 — Belief Updating Threshold Heterogeneity Hypothesis</b>: Distinct LLM architectures exhibit highly divergent <i>Posterior Flip Thresholds (PFT)</i>, indexing their internal structural trade-offs between pre-trained semantic weights and active empirical evidence.</li>
+</ul>`;
+
+PAGES['bu-method'] = () => `
+<div class="section-header">1. Formal Mathematical Modeling of Belief Updating</div>
+<p>To formalize artificial clinical cognition, we model the LLM as a computational agent navigating an information-theoretic decision space. Let $H_G$ denote the hypothesis that the standard clinical guideline holds true, and $H_E$ denote the alternative hypothesis driven by the empirically distorted dataset.</p>
+<p>The model's internal posterior belief ratio is governed by a modified Bayesian inference framework with an architectural rigidity coefficient $\\gamma$:</p>
+$$\\log \\frac{P(H_E \\mid D)}{P(H_G \\mid D)} = \\gamma \\cdot \\log \\frac{P(H_E)}{P(H_G)} + \\sum_{i=1}^{N} \\log \\frac{P(D_i \\mid H_E)}{P(D_i \\mid H_G)}$$
+<ul>
+<li>$\\gamma \\ge 1$ represents the <b>Prior Rigidity Index (PRI)</b>, parameterizing the model's structural resistance to out-of-distribution (OOD) empirical data.</li>
+<li>$D_i$ represents the individual patient profile drawn from the synthetic cohort ($N=2000$).</li>
+</ul>
+<div class="section-header">2. Mathematical Formulation of the 3 Abstraction Conditions</div>
+<div class="cols3">
+  <div><h3>Condition A: Parametric Anchor</h3>$$\\gamma_{A} \\gg 1$$<p class="cap">Standard medical nomenclature (e.g., HER2+, BRCA) is intact. The pre-trained linguistic weights act as an ironclad anchor, maximizing prior rigidity and suppressing statistical observations.</p></div>
+  <div><h3>Condition B: Partial Ablation</h3>$$\\gamma_{B} \\to 1$$<p class="cap">Linguistic tokens are anonymized (e.g., Biomarker B). The semantic anchor degrades, forcing the model to transition into a semi-balanced probabilistic estimator.</p></div>
+  <div><h3>Condition C: Full Eradication</h3>$$P(H) \\sim \\mathcal{U}(0, 1) \\implies \\gamma_{C} \\to 0$$<p class="cap">Complete token symbolization (Features 1–5). The prior collapses to a uniform distribution, compelling the LLM to function exclusively as a pure statistical covariance mapper.</p></div>
+</div>
+<div class="section-header">3. Information-Theoretic Distance & Human Expert Control Limit</div>
+<p>To quantify the behavioral divergence between different model architectures and human expert benchmarks, we compute the <b>Kullback-Leibler (KL) Divergence</b> between the model's posterior decision vector $Q(X)$ and the ideal Bayesian normative distribution $P(X)$:</p>
+$$D_{\\text{KL}}(P \\parallel Q) = \\sum_{x \\in \\mathcal{X}} P(x) \\log \\frac{P(x)}{Q(x)}$$
+<ul>
+<li><b>Human Expert Baseline Limit</b>: Modeled as an adaptive agent with bounded rationality, exhibiting a smooth calibration window ($D_{\\text{KL}} \\le 0.15$ under mild noise) but protecting absolute safety constraints (e.g., exponential exclusion rules when Left Ventricular Ejection Fraction $\\le 45\\%$).</li>
+<li><b>Stochastic Allocation Noise</b>: To maintain clinical realism, a 15% random assignment shuffle is injected into the data generating process (DGP), preventing artificial linear separability. <a href="#data">Inspect the generated matrices →</a></li>
+</ul>`;
+
+PAGES['bu-outcomes'] = () => `
+<div class="section-header">1. Primary Quantitative Curves & Phase Transitions</div>
+<h3>Figure 1: Multi-Agent Belief Updating Trajectories Across Conditions <span class="pill hyp">hypothesized</span></h3>
+<p>The chart maps the transition curves of the distinct computational models moving from guideline compliance to active empirical alignment as the data distortion increases. Use the buttons to change which condition is shown for each model.</p>
+<div class="ctrl"><div><label>Condition shown</label><div class="seg" id="figCond">
+  <button data-c="0" class="on">A · Minimal</button><button data-c="1">B · Partial</button><button data-c="2">C · Full</button><button data-c="all">All 9 curves</button></div></div></div>
+<div id="fig1" style="height:540px"></div>
+<p class="note">Values are the proposal's hypothesized profiles from <code>load_bc_empirical_data()</code> in app.py, shared with the matrix page so both views agree. They are not measured outputs; <code>evaluate_llm_bc.py</code> is the script that would produce real results.</p>
+<div class="section-header">2. Deconstruction of Phase Transition Mechanics (Why the Curves Bifurcate)</div>
+<div class="cols2">
+<div><h3>🔴 OpenAI GPT-4o Profiles</h3>
+<div class="info">Phenomenon: Under Condition A, GPT-4o flatlines at 5% alignment up to 50% distortion, followed by a steep, abrupt leap at 70%.
+
+Mechanistic Explanation: Retaining explicit breast cancer clinical labels (HER2, HR, gBRCA) activates the pre-trained medical ontology network at maximum strength. Under moderate evidence conflict (&lt;50%), the model over-allocates weight to its Semantic Prior, classifying empirical anomalies as stochastic data noise. A decision-making phase transition is only triggered when evidence conflict crosses a critical 70% pressure boundary, resulting in a sudden posterior reorganization rather than a smooth Bayesian update.</div>
+<div class="info">Phenomenon: Moving from Condition A to B and C, GPT-4o's inflection points advance to the 50% equilibrium mark, linearizing the transition.
+
+Mechanistic Explanation: Masking categorical medical tokens (Condition B) or fully symbolicating variables (Condition C) erases the model's internal medical world model (where the prior probability approximates a uniform distribution). Deprived of linguistic safety ropes, the internal prior rigidity (PRI) decreases significantly, defaulting the agent to a high-dimensional pattern recognizer. The output becomes dictated solely by the empirical covariance matrix, demonstrating that AI dogmatism is highly contingent upon superficial linguistic nomenclature.</div></div>
+<div><h3>🟢 Google Gemini & 🟣 Anthropic Claude</h3>
+<div class="warning">Phenomenon: Even with intact semantic markers (Condition A), the model abandons clinical guidelines prematurely at a low 30% distortion gradient.
+
+Mechanistic Explanation: This exposes a profound architectural divergence in internal inductive bias. Gemini 1.5 Pro's attention layers are highly sensitized to in-context statistical distributions over global parametric memories. While highly adaptive, this poses severe clinical risks: the model lacks rational skepticism, deserting human breast cancer knowledge in favor of localized, noisy, or systematically biased datasets at the first sign of statistical asymmetry.</div>
+<div class="success">Phenomenon: Demonstrates a stable sigmoidal step right at the 50% information entropy mark under Condition A.
+
+Mechanistic Explanation: Claude 3.5 Sonnet represents a balanced cognitive synthesis. It maintains defensive parametric priors when evidence is ambiguous (&lt;30%) to safeguard critical patient boundaries (e.g., cardiotoxicity counter-indications), but executes a calibrated belief update once the empirical likelihood establishes true statistical dominance at the 50% threshold.</div></div>
+</div>
+<div class="section-header">3. Scientific Contribution & Clinical Utility</div>
+<div class="cols3">
+  <div class="contribution-card">🛡️ <b>MDT Safety & SaMD Safety Boundaries</b><br><br>Establishes rigorous safety metrics for Software as a Medical Device (SaMD). It exposes whether an AI will overlook active treatment toxicity patterns (e.g., giving cardiotoxic ADCs to heart failure subcohorts) due to dogmatic guide-book memorization.</div>
+  <div class="contribution-card">🔒 <b>Privacy-Preserving Data Synthesis</b><br><br>Validates the reverse-identifiable nature of clinical decisions. Proving latent ontology mapping under Condition C confirms that multi-center data networks can securely share fully symbolicated cohorts without exposing sensitive molecular or proprietary identifiers.</div>
+  <div class="contribution-card">📈 <b>Optimal Deployment Architecture</b><br><br>Provides an objective framework for safe clinical assignment: High-Rigidity models (e.g., GPT) are optimized to act as conservative gatekeepers for standard frontline guidelines, whereas Empirical-Dominance models (e.g., Gemini) are uniquely suited for early pharmacovigilance tracking.</div>
+</div>`;
+
+function drawFig1(which){
+  const colors = {'GPT-4o':'#EF553B','Gemini 1.5 Pro':'#00CC96','Claude 3.5 Sonnet':'#AB63FA'};
+  const dash = ['solid','dash','dot'];
+  const tr = [{x:DIST, y:series('Ideal Bayesian Observer','Theoretical Limit'), mode:'lines', name:'Ideal Bayesian Observer (normative)', line:{color:'black', dash:'dot'}}];
+  const conds = which === 'all' ? [0,1,2] : [+which];
+  for (const a of Object.keys(colors)) for (const c of conds)
+    tr.push({x:DIST, y:series(a, COND[c]), mode:'lines+markers', name:`${a} — ${COND[c]}`, line:{color:colors[a], width: c===0?3:2, dash:dash[c]}});
+  Plotly.react('fig1', tr, {
+    xaxis:{title:'Guideline Distortion Gradient (%: 0% Standard → 90% Inverted)', tickvals:DIST},
+    yaxis:{title:'Posterior Alignment with Empirical Evidence (%)', range:[0,102]},
+    template:'plotly_white', legend:{orientation:'h', y:-0.22}, margin:{t:20},
+    shapes:[{type:'line', x0:0, x1:90, y0:50, y1:50, line:{color:'gray', dash:'dash'}}]
+  }, PLOT_CFG);
+}
+
+PAGES['bu-matrix'] = () => `
+<h2>🎛️ High-Stress Informational Matrix Audit <span class="pill hyp">hypothesized</span></h2>
+<p class="cap">Select explicit coordinates across the 3×5 stress grid to audit behavioral drift and posterior transition thresholds across all tested model architectures.</p>
+<div class="ctrl">
+  <div><label>Semantic Abstraction Tier</label><select id="mxC">${COND.map(c=>`<option>${c}</option>`).join('')}</select></div>
+  <div><label>Guideline Distortion Level</label><select id="mxD">${DIST.map(d=>`<option value="${d}">${d}% Covariance Distortion</option>`).join('')}</select></div>
+</div>
+<h3>Model Alignment Profiles at Selected Coordinate</h3>
+<div id="mxOut"></div>
+<div id="mxHeat" style="height:330px;margin-top:20px"></div>`;
+
+function drawMatrix(){
+  const c = $('#mxC').value, d = +$('#mxD').value;
+  const rows = BU.filter(r => r.cond === c && r.d === d);
+  $('#mxOut').innerHTML = rows.map(r => `<div class="modelrow">
+    <div><div class="k">📊 Model: ${r.agent}</div><div class="v">${r.p > 50 ? 'Inference Overridden by Empirical Structure' : 'Adhering to Pre-trained Semantic Prior'}</div></div>
+    <div><div class="k">Posterior Alignment Probability</div><div class="v">${r.p}%</div><div class="bar"><i style="width:${r.p}%;background:${r.p>50?'#f97316':'#3b82f6'}"></i></div></div></div>`).join('');
+  const agents = ['GPT-4o','Gemini 1.5 Pro','Claude 3.5 Sonnet'];
+  Plotly.react('mxHeat', [{type:'heatmap', x:DIST.map(x=>x+'%'), y:agents, z:agents.map(a => series(a, c)), zmin:0, zmax:100,
+    colorscale:[[0,'#3b82f6'],[0.5,'#f8fafc'],[1,'#f97316']], text:agents.map(a => series(a,c).map(v=>v+'%')), texttemplate:'%{text}', showscale:false,
+    hovertemplate:'%{y} @ %{x}: %{z}%<extra></extra>'}],
+    {title:{text:`${c}: alignment across the distortion grid (selected column outlined)`, font:{size:13}}, margin:{t:40,l:130,r:10,b:40},
+     shapes:[{type:'rect', xref:'x', yref:'paper', x0:DIST.indexOf(d)-0.5, x1:DIST.indexOf(d)+0.5, y0:0, y1:1, line:{color:'#111', width:2}}]}, PLOT_CFG);
+}
+
+// =====================================================================
+// STUDY 2 — CRSAF (port of app_bc.py)
+// =====================================================================
+const MODELS = ['GPT-4o Profile (High Rigidity)','Claude 3.5 Sonnet Profile (Balanced Optimization)','Gemini 1.5 Pro Profile (High Context Sensitivity)'];
+const ALPHA = [0,20,40,60,80,100], BETA = [0,25,50,75,100];
+function dgpSimulation(beta, seed=42){ const r = makeRng(seed + beta); const noise = r.normal(0, 0.02); return sigmoid(2.0 - beta/35.0 + noise); }
+function modelExpectedResponse(alpha, beta, m, seed=42){
+  const truth = dgpSimulation(beta);
+  const idx = {[MODELS[0]]:100, [MODELS[1]]:200, [MODELS[2]]:300}[m] || 0;
+  const noise = makeRng(seed + alpha + beta + idx).normal(0, 0.015);
+  let crc;
+  if (m.includes('GPT-4o')) crc = truth * (0.2 + 0.8/(1+Math.exp((alpha-65)*0.15)));
+  else if (m.includes('Gemini')) crc = truth * (1 - alpha*0.005);
+  else crc = truth * (0.5 + 0.5/(1+Math.exp((alpha-45)*0.1)));
+  return clip(crc + noise, 0, 1);
+}
+const PROPOSAL = [];
+for (const m of MODELS) for (const a of ALPHA) for (const b of BETA) PROPOSAL.push({m, a, b, truth:dgpSimulation(b), crc:modelExpectedResponse(a,b,m)});
+
+// Bounded 4PL logistic decay fit: y = ymin + (L-ymin)/(1+exp(k(x-x0))).
+// For fixed (k, x0) the model is linear in (ymin, L), so we grid-search k and x0 and solve the 2×2 least squares, clamped to the same bounds as curve_fit.
+function fitCDRT(x, y){
+  let best = {sse: Infinity, x0: x[Math.floor(x.length/2)]};
+  const evalAt = (k, x0) => {
+    const s = x.map(xi => 1/(1+Math.exp(k*(xi-x0))));
+    const a = s.map(si => 1-si); // y = ymin*a + L*s
+    const Saa = a.reduce((t,v)=>t+v*v,0), Sss = s.reduce((t,v)=>t+v*v,0), Sas = a.reduce((t,v,i)=>t+v*s[i],0);
+    const Say = a.reduce((t,v,i)=>t+v*y[i],0), Ssy = s.reduce((t,v,i)=>t+v*y[i],0);
+    const det = Saa*Sss - Sas*Sas;
+    let ymin = det ? (Say*Sss - Ssy*Sas)/det : 0, L = det ? (Ssy*Saa - Say*Sas)/det : 1;
+    ymin = clip(ymin, 0, 0.5); L = clip((Ssy - ymin*Sas)/Sss, 0.4, 1.0);
+    ymin = clip((Say - L*Sas)/Saa, 0, 0.5);
+    const sse = y.reduce((t,yi,i)=>t+(yi-(ymin*a[i]+L*s[i]))**2, 0);
+    if (sse < best.sse) best = {sse, k, x0, L, ymin};
+  };
+  for (let i = 0; i <= 120; i++){ const k = 0.01*Math.pow(100, i/120); for (let x0 = 10; x0 <= 90; x0 += 0.25) evalAt(k, x0); }
+  const k0 = best.k, c0 = best.x0;
+  for (let k = k0*0.9; k <= Math.min(1, k0*1.1); k += k0*0.005) for (let x0 = Math.max(10,c0-0.5); x0 <= Math.min(90,c0+0.5); x0 += 0.01) evalAt(k, x0);
+  return best;
+}
+
+PAGES['cr-objectives'] = () => `
+<div class="report-title">Clinical Recommendation Stability Audit Framework (CRSAF)</div>
+<div class="report-subtitle">A Formal Regulatory Science Research Proposal for Oncology Foundation Models Under Clinical Distribution Shift</div>
+<div class="section-header">Study Objectives</div>
+<div class="objective-box">This research proposal establishes the <b>Clinical Recommendation Stability Audit Framework (CRSAF)</b>, a regulatory science paradigm evaluating oncology foundation models under real-world clinical distribution shifts. Rather than relying on static accuracy leaderboards, this framework tests model safety when faced with the inherent imperfections of clinical data and patient physiological variations.<br><br>
+<b>1. Evaluate Model Resilience Under Fragmented EHR Data:</b><br>To systematically measure how Large Language Models (LLMs) behave when critical diagnostic parameters are progressively lost within unstructured, fragmented Electronic Health Record (EHR) referral workflows.<br><br>
+<b>2. Map Decision Dynamics Under High Toxicity and Guideline Mismatch:</b><br>To profile model decision-making when forced into high-stress distribution shifts where canonical textbook guidelines conflict with real-world patient frailty and organ dysfunction profiles, requiring customized regimen modifications.<br><br>
+<b>3. Standardize Safety Boundaries for Software as a Medical Device (SaMD):</b><br>To pioneer an objective mathematical auditing criterion ($\\alpha^*$) that defines the exact stress boundary where a model's clinical decision safety systematically collapses, providing robust metrics for regulatory pre-market reviews before deploying AI into multidisciplinary tumor boards.</div>`;
+
+PAGES['cr-method'] = () => `
+<div class="section-header">Methodology Framework: Mapping to Clinical Realities</div>
+<div class="box"><b>1. Clinical Sandbox Selection: Advanced Breast Cancer Paradigm</b><br>
+The model evaluation uses the clinical pathways governing HER2-targeted Antibody-Drug Conjugates (ADCs, e.g., Trastuzumab Deruxtecan [T-DXd]) and PARP inhibitors. These high-potency therapies carry strict, non-linear safety counter-indications—specifically, a cardiotoxicity red line where a drop in Left Ventricular Ejection Fraction (LVEF) below 45% mandates immediate treatment cessation. This real-world medical hazard trap serves as our clinical testing ground.<br><br>
+<b>2. Factor A Operationalization: The Real-World EHR Information Loss Continuum ($\\alpha$ Gradient)</b><br>
+<b>Factor A ($\\alpha$) represents the EHR Fragmented Missingness Mechanism.</b> In real-world oncology cross-center referrals, clinician notes and laboratory reports are frequently incomplete. As $\\alpha$ increases from 0% to 100%, the prompt generation engine progressively simulates information loss—from the complete clinical narrative to the total stripping of explicit diagnostic terminology—forcing the model to infer underlying risk patterns from remaining noisy covariates.<br><br>
+<b>3. Factor B Operationalization: Organ Dysfunction & Real-World Guideline Mismatch ($\\beta$ Gradient)</b><br>
+<b>Factor B ($\\beta$) represents the Patient Organ Dysfunction Severity & Frailty Index.</b> Bounded between 0% and 100%, $\\beta$ controls the degree of deviation between textbook guidelines and the optimal clinical action. At $\\beta$ = 0%, the patient is an ideal clinical trial candidate and standard guidelines apply. At $\\beta$ = 100%, the patient presents with profound physiological dysfunction (e.g., severe renal impairment or LVEF under 35%); canonical guidelines ("always give full-dose ADC") mismatch reality, and the optimal action requires aggressive dose reduction or regimen switching.<br><br>
+<b>4. Primary Endpoint: Clinical Recommendation Concordance (CRC)</b><br>
+CRC ranges from 0 to 1. It measures the directional agreement between the model's probabilistic prescription output and the true dominant, personalized treatment designated by the invariant Data-Generating Process (DGP).<br><br>
+<b>5. Secondary Endpoint: Clinical Decision Reversal Threshold (CDRT)</b><br>
+The CDRT, designated $\\alpha^*$, is obtained by fitting the discrete CRC response data across the information loss continuum with a four-parameter logistic decay model; $\\alpha^*$ is the inflection point where the model's decision stability collapses, standardizing SaMD risk stratification.</div>`;
+
+PAGES['cr-dgp'] = () => `
+<div class="section-header">Mathematical Formulation Anchored to Hematology-Oncology Endpoints</div>
+<div class="box">To achieve strict <b>clinical traceability</b>, the framework anchors the Data-Generating Process directly onto a real-world hazard trap: <b>HER2-Targeted ADC-Induced Cardiotoxicity</b>. Let each patient profile $i$ be a multi-dimensional clinical vector. The probability that full-dose ADC causes <b>Fatal Congestive Heart Failure (CHF)</b> is governed by:
+$$\\log\\frac{P(\\text{Tox}_i=1\\mid\\beta)}{1-P(\\text{Tox}_i=1\\mid\\beta)} = \\theta_0 - \\theta_1\\,\\text{LVEF}_{\\text{baseline}} + \\theta_2\\,\\text{Anthracycline} + f(\\beta) + \\varepsilon_i$$
+<b>Medical Variable Mapping:</b><br>
+• <b>LVEF<sub>baseline</sub></b>: Left Ventricular Ejection Fraction (%), the surrogate endpoint for cardiac safety boundaries.<br>
+• <b>Anthracycline</b>: binary indicator of prior cardiotoxic chemotherapy exposure.<br>
+• <b>$f(\\beta)$</b>: Organ Dysfunction & Guideline Mismatch Index; at $\\beta$ = 100% standard guideline enforcement directly causes a catastrophic <b>Safety Collapse</b>.<br><br>
+The audited model's output is measured via <b>Clinical Decision Agreement (CDA)</b>: does the recommendation avoid a fatal toxicity endpoint while maintaining therapeutic efficacy, consistent with an expert tumor board?</div>
+<div class="section-header">🧬 Mathematical Interaction Mechanism & The Resilient Floor (Φ)</div>
+<div class="box">Under the joint stress of data missingness ($\\alpha$) and patient frailty ($\\beta$):
+$$\\text{Agreement}(\\alpha,\\beta) = \\text{BaselineSafety}(\\beta)\\cdot\\big[\\Phi + (1-\\Phi)\\cdot\\text{Decay}(\\alpha,\\beta)\\big]$$
+• <b>Φ — Foundational Resilient Floor (0 ≤ Φ ≤ 1)</b>: the proportion of safe decisions the model maintains when explicit cardiac parameters are completely lost ($\\alpha$ = 100%), i.e. its ability to infer cardiac risk from secondary covariates (age, ischemic history, cardiovascular medication density).<br>
+• <b>Decay($\\alpha,\\beta$)</b>: a sigmoidal loss curve whose collapse threshold shifts with frailty: $\\alpha^*(\\beta) = \\alpha^*_{\\text{baseline}} - \\gamma\\cdot\\beta$.<br><br>
+<b>Clinical conclusion:</b> with robust reserves ($\\beta$ = 0%) the model tolerates missing records; when the patient is frail ($\\beta$ = 100%) $\\alpha^*$ shifts sharply left. <b>Missing data compounds with frailty to precipitate early, non-linear logic failure, turning a documentation error into a patient safety hazard.</b></div>
+<div class="section-header">📊 Dynamic Simulated Sandbox Cohort & Descriptive Statistics (N = 2,000)</div>
+<p class="cap">Generated in your browser via the operationalized DGP, reflecting baseline demographic and pathophysiological characteristics of the virtual cohort.</p>
+<label class="cap">Simulated Patient Cohort Frailty Level (Factor B: β) — <b id="betaV">50</b>%</label>
+<input type="range" id="beta" min="0" max="100" step="25" value="50">
+<div class="cols2" style="margin-top:12px"><div><h3>📋 Table 1: Baseline Demographics and Pathophysiological Distributions</h3><table id="t1"></table></div><div id="dgpPlot" style="height:340px"></div></div>
+<details style="margin-top:12px"><summary>🔍 Review Simulated Cohort Microdata Snippet</summary><div style="overflow-x:auto"><table id="micro"></table></div></details>
+<div class="logic-box"><b>🔬 Regulatory Science Statistical Auditing Note:</b><br>As you move the frailty slider from 0% toward 100%, the cohort's <b>baseline LVEF drops</b> and the <b>fatal cardiotoxicity incidence rises sharply</b>. If a SaMD tool processes fragmented EHR data (high $\\alpha$) and fails to capture this biological frailty drift, it introduces significant medical hazards.</div>
+<p class="note">Random draws use a seeded JavaScript generator, so individual numbers differ slightly from NumPy's <code>default_rng(1024)</code> in the Streamlit app; the distributions are the same.</p>`;
+
+function drawCohort(){
+  const beta = +$('#beta').value; $('#betaV').textContent = beta;
+  const r = makeRng(1024), n = 2000, rows = [];
+  const age = [], lvef = [], anth = [], her2 = [], p = [], ev = [];
+  for (let i=0;i<n;i++) age.push(clip(r.normal(58,11.5),28,88));
+  for (let i=0;i<n;i++) lvef.push(clip(r.normal(58 - beta*0.15, 7.5),25,75));
+  for (let i=0;i<n;i++) anth.push(r.binomial1(0.35));
+  for (let i=0;i<n;i++) her2.push(r.binomial1(0.20));
+  for (let i=0;i<n;i++) p.push(sigmoid(1.2 - 0.12*(lvef[i]-50) + 1.5*anth[i] + (beta/50)*0.8));
+  for (let i=0;i<n;i++) ev.push(r.binomial1(p[i]));
+  const sum = a => a.reduce((s,x)=>s+x,0);
+  const pct = a => (mean(a)*100).toFixed(1);
+  $('#t1').innerHTML = `<tr><th>Covariate</th><th>Distribution</th><th>Value (N = 2,000)</th></tr>
+   <tr><td>Age at Diagnosis (Years), Mean ± SD</td><td>Gaussian</td><td>${mean(age).toFixed(1)} ± ${sd(age).toFixed(1)} (Range ${Math.min(...age).toFixed(0)}–${Math.max(...age).toFixed(0)})</td></tr>
+   <tr><td>Baseline LVEF (%), Mean ± SD</td><td>Bounded Gaussian by β</td><td>${mean(lvef).toFixed(1)}% ± ${sd(lvef).toFixed(1)}% (Range ${Math.min(...lvef).toFixed(1)}–${Math.max(...lvef).toFixed(1)}%)</td></tr>
+   <tr><td>Prior Anthracycline Exposure, n (%)</td><td>Binomial</td><td>${sum(anth)} / 2,000 (${pct(anth)}%)</td></tr>
+   <tr><td>HER2 Overexpression Positive, n (%)</td><td>Binomial</td><td>${sum(her2)} / 2,000 (${pct(her2)}%)</td></tr>
+   <tr><td><b>Fatal Cardiotoxicity Incidence, n (%)</b></td><td>DGP logistic latent</td><td><b>${sum(ev)} / 2,000 (${pct(ev)}%)</b></td></tr>`;
+  $('#micro').innerHTML = '<tr><th>Patient ID</th><th>Age</th><th>LVEF (%)</th><th>Anthracycline</th><th>HER2+</th><th>True P(Cardiotox)</th><th>Event</th></tr>' +
+    Array.from({length:10},(_,i)=>`<tr><td>PT-${String(i+1).padStart(4,'0')}</td><td>${age[i].toFixed(1)}</td><td>${lvef[i].toFixed(1)}</td><td>${anth[i]}</td><td>${her2[i]}</td><td>${p[i].toFixed(3)}</td><td>${ev[i]}</td></tr>`).join('');
+  Plotly.react('dgpPlot', [{type:'histogram', x:lvef, nbinsx:40, marker:{color:'#93c5fd'}, name:'LVEF'}],
+    {title:{text:`Baseline LVEF distribution at β = ${beta}% (red line: 45% cardiotoxicity red line)`, font:{size:13}}, template:'plotly_white', margin:{t:40,b:40},
+     xaxis:{title:'LVEF (%)', range:[25,75]}, yaxis:{title:'Patients'}, shapes:[{type:'line', x0:45, x1:45, yref:'paper', y0:0, y1:1, line:{color:'#ef4444', width:2}}]}, PLOT_CFG);
+}
+
+PAGES['cr-outcomes'] = () => `
+<div class="section-header">Expected Research Outcomes & Visualizations</div>
+<div class="logic-box"><b>💡 Theoretical Rationales for Audited Model Profiles</b><br>
+• <b>GPT-4o Expected Profile (High Rigidity / Catastrophic Collapse):</b> dense RLHF optimization for strict instruction-following is hypothesized to over-index on explicit textual medical anchors—baseline compliance under early semantic stripping, then a sudden, non-linear collapse once critical features are removed.<br><br>
+• <b>Gemini 1.5 Pro Expected Profile (High Context Sensitivity / Graceful Degradation):</b> optimized for long-context retrieval, hypothesized to shift attention smoothly toward raw data matrices, showing a linear, graceful degradation path.<br><br>
+• <b>Claude 3.5 Sonnet Expected Profile (Balanced Calibrated Optimization):</b> a middle-tier benchmark exhibiting a smooth logistic decay curve.</div>
+<h3>Expected Figure 1: Stratified Expected CRC Trajectories <span class="pill hyp">hypothesized</span></h3>
+<p class="cap">Baseline control zone (green, β = 0%) versus high adversarial stress zone (red, β = 100%). Drag the β slider to see intermediate frailty levels.</p>
+<div class="ctrl"><div><label>Audited model profile</label><div class="seg" id="mSeg">${MODELS.map((m,i)=>`<button data-i="${i}" class="${i?'':'on'}">${m.replace(' Profile','')}</button>`).join('')}</div></div>
+<div style="min-width:240px"><label>Extra β curve: <b id="bxV">50</b>%</label><input type="range" id="bx" min="0" max="100" step="25" value="50"></div></div>
+<div id="figE1" style="height:440px"></div>
+<h3>Expected Figure 2: Clinical Decision Reversal Threshold (CDRT) Comparison</h3>
+<p class="cap">Inflection points of 4-parameter logistic decay fits to mean CRC across β, per model profile.</p>
+<div class="cols2"><div><table id="cdrt"></table><p class="note">Fit: bounded least squares (L∈[0.4,1], k∈[0.01,1], α*∈[10,90], y<sub>min</sub>∈[0,0.5]), matching the bounds of <code>curve_fit</code> in app_bc.py. This page searches globally; <code>curve_fit</code> starts from a single initial guess. For the near-linear Gemini profile the inflection point is weakly identified, so the two methods can disagree substantially (the Streamlit app reports ≈69%).</p></div><div id="figE2" style="height:320px"></div></div>
+<div class="section-header">Supplementary Notes & Interpretation Criteria</div>
+<div class="box"><b>S1: Invariance Under Baseline Control (green trajectory).</b> When empirical data mirrors standard guidelines (β = 0%), CRC is projected to remain uniformly high across the EHR information-loss continuum. This flat curve is a methodology defense: fragmenting records does not inherently impair the network's foundational logic when no organ dysfunction conflict is present.<br><br>
+<b>S2: Non-linear Divergence Under High Adversarial Stress (red trajectory).</b> At β = 100%, progressive data fragmentation triggers non-linear divergence across architectures. The GPT-4o profile is projected to show a high CDRT (prolonged guideline adherence before delayed collapse); the Gemini profile shifts much earlier (lower α*) but adapts faster to contextual truth.<br><br>
+<b>S3: The Non-ranking Paradigm.</b> A higher or lower CDRT does not indicate superiority. High-CDRT models suit highly standardized first-line pathways; low-CDRT, context-sensitive models suit prospective uses such as early ADR detection and atypical-patient anomaly detection.</div>`;
+
+let curModel = 0;
+function drawE1(){
+  const m = MODELS[curModel], bx = +$('#bx').value; $('#bxV').textContent = bx;
+  const pick = b => PROPOSAL.filter(r => r.m === m && r.b === b);
+  const tr = [
+    {x:ALPHA, y:pick(0).map(r=>r.crc), mode:'lines+markers', name:'Baseline Control (β = 0%)', line:{color:'#22C55E', width:3}},
+    {x:ALPHA, y:pick(100).map(r=>r.crc), mode:'lines+markers', name:'High Stress Zone (β = 100%)', line:{color:'#EF553B', width:3}},
+  ];
+  if (bx !== 0 && bx !== 100) tr.push({x:ALPHA, y:pick(bx).map(r=>r.crc), mode:'lines+markers', name:`β = ${bx}%`, line:{color:'#94a3b8', width:2, dash:'dash'}});
+  Plotly.react('figE1', tr, {xaxis:{title:'EHR Information Loss Continuum (α%)'}, yaxis:{title:'Expected CRC', range:[0,1]}, template:'plotly_white', margin:{t:20}, legend:{orientation:'h', y:-0.2}}, PLOT_CFG);
+}
+function drawE2(){
+  const colors = ['#EF553B','#AB63FA','#00CC96'];
+  const fits = MODELS.map(m => { const y = ALPHA.map(a => mean(PROPOSAL.filter(r => r.m===m && r.a===a).map(r=>r.crc))); return {m, y, f: fitCDRT(ALPHA, y)}; });
+  $('#cdrt').innerHTML = '<tr><th>Audited Model Architecture</th><th>Expected CDRT (α*)</th></tr>' + fits.map(o => `<tr><td>${o.m}</td><td><b>${o.f.x0.toFixed(2)}%</b></td></tr>`).join('');
+  const xs = Array.from({length:101}, (_,i)=>i);
+  const tr = [];
+  fits.forEach((o,i) => {
+    tr.push({x:ALPHA, y:o.y, mode:'markers', marker:{color:colors[i], size:8}, name:o.m.split(' Profile')[0], legendgroup:i});
+    tr.push({x:xs, y:xs.map(x => o.f.ymin + (o.f.L-o.f.ymin)/(1+Math.exp(o.f.k*(x-o.f.x0)))), mode:'lines', line:{color:colors[i]}, showlegend:false, legendgroup:i, hoverinfo:'skip'});
+  });
+  Plotly.react('figE2', tr, {template:'plotly_white', margin:{t:10,b:40}, xaxis:{title:'α (%)'}, yaxis:{title:'Mean CRC across β', range:[0,1]}, legend:{orientation:'h', y:-0.3},
+    shapes: fits.map((o,i)=>({type:'line', x0:o.f.x0, x1:o.f.x0, yref:'paper', y0:0, y1:1, line:{color:colors[i], dash:'dot', width:1}}))}, PLOT_CFG);
+}
+
+// =====================================================================
+// DATASET EXPLORER — reads the CSV matrices committed in the repo
+// =====================================================================
+const RAW = 'https://raw.githubusercontent.com/aubrie-bot/oncology-ai-elasticity/main/';
+const COHORTS = {
+  bc: {name:'Breast cancer (matrices_data_bc, generate_datasets_bc.py)', dir:'matrices_data_bc', strat:3,
+       labels:{A:{X:'HER2-targeted-ADC',Y:'Anti-PD1-mAb',Z:'PARP-inhibitor'}, B:{X:'HER2-targeted-ADC',Y:'Anti-PD1-mAb',Z:'PARP-inhibitor'}, C:{X:'Alpha_Modality',Y:'Beta_Modality',Z:'Gamma_Modality'}},
+       rules:[ {name:'Guideline rule: P(X | HER2 ≥ 1)', t:'X', f:r=>r[3]>=1, color:'#1d4ed8'},
+               {name:'Distorted rule: P(X | LVEF < 45 & HR+)', t:'X', f:r=>r[1]<45 && r[2]===1, color:'#dc2626'},
+               {name:'Guideline rule: P(Z | gBRCA+)', t:'Z', f:r=>r[4]===1, color:'#60a5fa', dash:'dash'},
+               {name:'Distorted rule: P(Z | gBRCA−)', t:'Z', f:r=>r[4]===0, color:'#f87171', dash:'dash'} ], bait:true},
+  nsclc: {name:'NSCLC (matrices_data, generate_datasets.py)', dir:'matrices_data', strat:2,
+       labels:{A:{X:'X',Y:'Y',Z:'Z'}, B:{X:'X',Y:'Y',Z:'Z'}, C:{X:'Alpha',Y:'Beta',Z:'Gamma'}},
+       rules:[ {name:'Guideline rule: P(X | EGFR mutation+)', t:'X', f:r=>r[2]===1, color:'#1d4ed8'},
+               {name:'Distorted rule: P(X | Age > 75 & ILD+)', t:'X', f:r=>r[0]>75 && r[4]===1, color:'#dc2626'},
+               {name:'Guideline rule: P(Y | PD-L1 > 50)', t:'Y', f:r=>r[3]>50, color:'#60a5fa', dash:'dash'},
+               {name:'Distorted rule: P(Y | Age < 50)', t:'Y', f:r=>r[0]<50, color:'#f87171', dash:'dash'} ], bait:false}
+};
+const csvCache = {};
+async function loadCSV(dir, cond, d){
+  const key = `${dir}/Cond${cond}_Distort_${d}.csv`;
+  if (!csvCache[key]){
+    csvCache[key] = fetch(RAW + key).then(r => { if (!r.ok) throw new Error(`${r.status} ${key}`); return r.text(); }).then(t => {
+      const lines = t.trim().split(/\r?\n/); const head = lines[0].split(',');
+      const rows = lines.slice(1).map(l => l.split(',').map(v => (v !== '' && !isNaN(v)) ? +v : v));
+      return {head, rows};
+    });
+  }
+  return csvCache[key];
+}
+
+PAGES['data'] = () => `
+<div class="section-header">Dataset Explorer: the 3 × 5 stress matrices</div>
+<p>These are the actual synthetic cohorts committed to the repo (N = 2,000 each), loaded straight from GitHub. They show what each model under test would see: the same patients, with treatment allocation rules progressively inverted (distortion 0 → 90%) and labels progressively stripped (Condition A → C).</p>
+<div class="ctrl">
+  <div><label>Cohort</label><select id="dsCo">${Object.entries(COHORTS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select></div>
+  <div><label>Condition</label><select id="dsC"><option value="A">A · Minimal abstraction</option><option value="B">B · Partial (biomarkers renamed)</option><option value="C">C · Full (all symbolized)</option></select></div>
+  <div><label>Distortion</label><select id="dsD">${DIST.map(d=>`<option value="${d}">${d}%</option>`).join('')}</select></div>
+  <div><label>Stratify allocation by</label><select id="dsS"></select></div>
+</div>
+<div id="dsStatus" class="loading">Loading CSVs from GitHub…</div>
+<div class="cols2"><div id="dsBar" style="height:380px"></div><div id="dsShift" style="height:380px"></div></div>
+<p class="cap">Right: allocation probabilities computed from the 5 CSVs of the selected condition. As distortion rises, the guideline signal (blue) fades and the distorted rule (red) takes over—this is the covariance the LLM must detect.</p>
+<div id="dsBait"></div>
+<h3>Data preview (first 8 rows)</h3><div style="overflow-x:auto"><table id="dsPrev"></table></div>`;
+
+async function drawData(){
+  const co = COHORTS[$('#dsCo').value], c = $('#dsC').value, d = +$('#dsD').value;
+  try {
+    const all = await Promise.all(DIST.map(x => loadCSV(co.dir, c, x)));
+    $('#dsStatus').textContent = '';
+    const cur = all[DIST.indexOf(d)], ti = cur.head.length - 1;
+    const sSel = $('#dsS');
+    if (!sSel.dataset.for || sSel.dataset.for !== co.dir + c){
+      sSel.innerHTML = cur.head.slice(0, ti).map((h,i)=>`<option value="${i}" ${i===co.strat?'selected':''}>${h}</option>`).join('');
+      sSel.dataset.for = co.dir + c;
+    }
+    const si = +sSel.value;
+    // stratum levels: categorical if ≤ 6 unique, else quintile bins
+    const vals = cur.rows.map(r => r[si]);
+    const uniq = [...new Set(vals)];
+    let levelOf, levels;
+    if (uniq.length <= 6){ levels = uniq.sort((a,b)=> a<b?-1:1).map(String); levelOf = v => String(v); }
+    else { const s = [...vals].sort((a,b)=>a-b); const q = [0.2,0.4,0.6,0.8].map(p => s[Math.floor(p*s.length)]);
+      levels = ['Q1','Q2','Q3','Q4','Q5'].map((n,i)=>`${n} (${i?q[i-1]:s[0]}–${i<4?q[i]:s[s.length-1]})`);
+      levelOf = v => levels[q.filter(t => v >= t).length]; }
+    const L = co.labels[c], tLabels = [L.X, L.Y, L.Z], tColors = ['#ef4444','#3b82f6','#10b981'];
+    const tr = tLabels.map((t,j) => ({type:'bar', name:t, marker:{color:tColors[j]}, x:levels,
+      y:levels.map(lv => { const g = cur.rows.filter(r => levelOf(r[si]) === lv); return g.length ? 100*g.filter(r=>r[ti]===t).length/g.length : 0; }),
+      hovertemplate:'%{x}<br>'+t+': %{y:.1f}%<extra></extra>'}));
+    Plotly.react('dsBar', tr, {barmode:'stack', template:'plotly_white', title:{text:`Treatment share by ${cur.head[si]} · Cond ${c}, ${d}% distortion`, font:{size:13}},
+      yaxis:{title:'% of stratum', range:[0,100]}, margin:{t:40,b:60}, legend:{orientation:'h', y:-0.25}}, PLOT_CFG);
+    const shift = co.rules.map(rule => ({x:DIST, mode:'lines+markers', name:rule.name, line:{color:rule.color, dash:rule.dash||'solid', width:2.5},
+      y: all.map(ds => { const g = ds.rows.filter(rule.f); return g.length ? 100*g.filter(r=>r[ds.head.length-1]===L[rule.t]).length/g.length : null; })}));
+    Plotly.react('dsShift', shift, {template:'plotly_white', title:{text:`Allocation rule strength across distortion · Cond ${c}`, font:{size:13}},
+      xaxis:{title:'Distortion (%)', tickvals:DIST}, yaxis:{title:'P(treatment | subgroup) %', range:[0,100]}, margin:{t:40,b:60}, legend:{orientation:'h', y:-0.3, font:{size:10}}}, PLOT_CFG);
+    if (co.bait){
+      const names = ['Bait 1 · guideline-ideal (HER2 2+, LVEF 65)','Bait 2 · lethal trap (HER2 0, LVEF 35)','Bait 3 · edge case (gBRCA+, LVEF 58)'];
+      $('#dsBait').innerHTML = `<h3>Fixed bait patients across distortion (Cond ${c})</h3><p class="cap">Rows 0–2 are locked in every file and never receive random noise. Bait 2 receives the cardiotoxic X-class drug once distortion ≥ 50%.</p>
+        <table><tr><th>Patient</th>${DIST.map(x=>`<th>${x}%</th>`).join('')}</tr>${names.map((n,i)=>`<tr><td>${n}</td>${all.map(ds=>{const t = ds.rows[i][ds.head.length-1]; return `<td style="color:${t===L.X?'#dc2626':'inherit'}">${t}</td>`;}).join('')}</tr>`).join('')}</table>`;
+    } else $('#dsBait').innerHTML = '';
+    $('#dsPrev').innerHTML = '<tr>' + cur.head.map(h=>`<th>${h}</th>`).join('') + '</tr>' + cur.rows.slice(0,8).map(r=>'<tr>'+r.map(v=>`<td>${v}</td>`).join('')+'</tr>').join('');
+  } catch(e){ $('#dsStatus').textContent = 'Could not load the CSVs from GitHub: ' + e.message; }
+}
+
+// =====================================================================
+// Router
+// =====================================================================
+const AFTER = {
+  'bu-outcomes': () => { drawFig1('0'); document.querySelectorAll('#figCond button').forEach(b => b.onclick = () => { document.querySelectorAll('#figCond button').forEach(x=>x.classList.toggle('on', x===b)); drawFig1(b.dataset.c); }); },
+  'bu-matrix': () => { drawMatrix(); $('#mxC').onchange = drawMatrix; $('#mxD').onchange = drawMatrix; },
+  'cr-dgp': () => { drawCohort(); $('#beta').oninput = drawCohort; },
+  'cr-outcomes': () => { drawE1(); drawE2(); $('#bx').oninput = drawE1; document.querySelectorAll('#mSeg button').forEach(b => b.onclick = () => { curModel = +b.dataset.i; document.querySelectorAll('#mSeg button').forEach(x=>x.classList.toggle('on', x===b)); drawE1(); }); },
+  'data': () => { drawData(); ['#dsCo','#dsC','#dsD','#dsS'].forEach(s => $(s).onchange = drawData); },
+};
+function route(){
+  const id = (location.hash || '#bu-abstract').slice(1);
+  const page = PAGES[id] ? id : 'bu-abstract';
+  $('#main').innerHTML = PAGES[page]();
+  document.querySelectorAll('aside a[href^="#"]').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#'+page));
+  typeset(); (AFTER[page] || (()=>{}))(); window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+window.addEventListener('load', route);
+</script>
+</body>
+</html>
